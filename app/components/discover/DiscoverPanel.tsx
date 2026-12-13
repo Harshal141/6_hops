@@ -4,16 +4,23 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchUsers, useHopsTo, profileDestination, needsPathView, type SearchUser } from "@/lib/hooks/connection";
 import { ConnectRequestModal } from "../connections/ConnectRequestModal";
-import { Avatar, Input } from "../ui";
+import { Avatar, Button, Input } from "../ui";
+import { PeopleMatches } from "./PeopleMatches";
 import { ConnectionStatusAction } from "../connections/ConnectionStatusAction";
 import { ApiError, SESSION_EXPIRED_COPY } from "@/lib/utils/api";
 import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 
+type SearchMode = "name" | "people";
+
 export function DiscoverPanel() {
+  const [mode, setMode] = useState<SearchMode>("name");
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedQuery = useDebouncedValue(searchQuery);
+  // "By what they do" runs on Enter, not while typing: each search is a paid embedding call
+  const [submittedQuery, setSubmittedQuery] = useState("");
 
-  const { data: results, isLoading, error } = useSearchUsers(debouncedQuery);
+  // name search only runs in name mode; PeopleMatches owns the other query
+  const { data: results, isLoading, error } = useSearchUsers(mode === "name" ? debouncedQuery : "");
 
   return (
     <div className="w-full max-w-4xl">
@@ -29,17 +36,34 @@ export function DiscoverPanel() {
 
       {/* Search Section */}
       <div className="bg-white border border-neutral-200 p-4 mb-4">
-        <Input
-          label="Search by name"
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Enter a name to search..."
-          adornment={isLoading ? <span className="animate-spin inline-block">&#9676;</span> : "⌕"}
-        />
+        <div className="flex gap-2 mb-3">
+          <Button variant={mode === "name" ? "primary" : "secondary"} size="sm" onClick={() => setMode("name")}>
+            By name
+          </Button>
+          <Button variant={mode === "people" ? "primary" : "secondary"} size="sm" onClick={() => setMode("people")}>
+            By what they do
+          </Button>
+        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (mode === "people") setSubmittedQuery(searchQuery.trim());
+          }}
+        >
+          <Input
+            label={mode === "name" ? "Search by name" : "Describe who you need, then press Enter"}
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={mode === "name" ? "Enter a name to search..." : "Backend engineer who has scaled Kafka"}
+            adornment={isLoading ? <span className="animate-spin inline-block">&#9676;</span> : "⌕"}
+          />
+        </form>
       </div>
 
+      {mode === "people" && <PeopleMatches query={submittedQuery} />}
+
       {/* Results Section */}
-      {debouncedQuery.trim() && results && results.length > 0 && (
+      {mode === "name" && debouncedQuery.trim() && results && results.length > 0 && (
         <div className="bg-white border border-neutral-200">
           <div className="px-4 py-3 border-b border-neutral-200 bg-neutral-50">
             <span className="font-mono text-sm text-neutral-600">
@@ -60,7 +84,7 @@ export function DiscoverPanel() {
       )}
 
       {/* Search failed: say so, rather than rendering nothing at all */}
-      {debouncedQuery.trim() && error && (
+      {mode === "name" && debouncedQuery.trim() && error && (
         <div className="bg-neutral-50 border border-neutral-200 border-dashed py-8 text-center">
           <p className="font-mono text-sm text-red-500">
             {error instanceof ApiError && error.isUnauthenticated
@@ -71,7 +95,7 @@ export function DiscoverPanel() {
       )}
 
       {/* No results */}
-      {debouncedQuery.trim() && !isLoading && results && results.length === 0 && (
+      {mode === "name" && debouncedQuery.trim() && !isLoading && results && results.length === 0 && (
         <div className="bg-neutral-50 border border-neutral-200 border-dashed py-8 text-center">
           <p className="font-mono text-sm text-neutral-500">
             No people found matching &quot;{debouncedQuery}&quot;
@@ -80,7 +104,7 @@ export function DiscoverPanel() {
       )}
 
       {/* Empty State */}
-      {!debouncedQuery.trim() && (
+      {mode === "name" && !debouncedQuery.trim() && (
         <div className="bg-neutral-50 border border-neutral-200 border-dashed py-12 text-center">
           <div className="text-4xl mb-3 opacity-30">&#9678;</div>
           <p className="font-mono text-sm text-neutral-500">
