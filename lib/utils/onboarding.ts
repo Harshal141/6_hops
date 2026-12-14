@@ -220,12 +220,22 @@ export function displayLink(link: string): string {
 
 export type ShareTarget = "whatsapp" | "linkedin" | "email";
 
+/**
+ * The text that travels with an invite link, so whoever receives it knows what it is:
+ * "Ravi has invited you to join 6 hops. …: <link>". Without a name it still reads.
+ */
+export function inviteMessage(link: string, inviterName?: string | null): string {
+  const first = firstName(inviterName);
+  const opener = first ? `${first} has invited you to join 6 hops.` : "You're invited to join 6 hops.";
+  return `${opener} See how you're connected to anyone, a few people away: ${link}`;
+}
+
 /** Share URLs for an invite link: WhatsApp, LinkedIn's share-offsite and a mailto. */
-export function inviteShareUrls(link: string): Record<ShareTarget, string> {
-  const message = `Join me on 6 hops, so we can see how we're connected: ${link}`;
+export function inviteShareUrls(link: string, inviterName?: string | null): Record<ShareTarget, string> {
+  const message = inviteMessage(link, inviterName);
   return {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(message)}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`,
-    email: `mailto:?subject=${encodeURIComponent("Join me on 6 hops")}&body=${encodeURIComponent(message)}`,
+    email: `mailto:?subject=${encodeURIComponent("You're invited to 6 hops")}&body=${encodeURIComponent(message)}`,
   };
 }

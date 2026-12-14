@@ -19,14 +19,18 @@ interface InviteStepProps {
   onShared: () => void;
 }
 
-/** Step 3: the referral link, a copy button and three share targets. */
+/** Step 3: the referral link, a copy button and three share targets, plus the share sheet on phones. */
 export function InviteStep({ onShared }: InviteStepProps) {
   const { data: profile } = useProfile();
-  const { copied, copy, link } = useCopyInviteLink(profile?.user_id || undefined);
-  const shareUrls = link ? inviteShareUrls(link) : null;
+  const { copied, copy, link, canShare, share } = useCopyInviteLink(profile?.user_id || undefined, profile?.name);
+  const shareUrls = link ? inviteShareUrls(link, profile?.name) : null;
 
   const copyLink = async () => {
     if (await copy()) onShared();
+  };
+
+  const shareLink = async () => {
+    if (await share()) onShared();
   };
 
   return (
@@ -36,6 +40,12 @@ export function InviteStep({ onShared }: InviteStepProps) {
           title="Bring your people along"
           lead="Friends who join through your link land on your profile."
         />
+
+        {canShare && (
+          <Button variant="accent" size="lg" fullWidth onClick={shareLink} disabled={!link}>
+            Share invite
+          </Button>
+        )}
 
         <div className="flex flex-col gap-2">
           <SectionLabel>Your invite link</SectionLabel>

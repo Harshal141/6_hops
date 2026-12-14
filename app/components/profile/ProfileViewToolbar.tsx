@@ -8,6 +8,8 @@ import { useCopyInviteLink } from "@/lib/hooks/useCopyInviteLink";
 interface Props {
   /** Public slug used in the invite link. */
   userId: string | undefined;
+  /** Your name, for the message that goes with the invite link. */
+  name: string;
   onEdit: () => void;
   /** Profile is empty, so prompt a resume import (imports only go into an empty profile). */
   canImport: boolean;
@@ -38,9 +40,9 @@ function dismissPrompt() {
  * covers the header (name/title can run long, especially on mobile). Also owns
  * the empty-profile import prompt, mounted only while open so each open starts fresh.
  */
-export function ProfileViewToolbar({ userId, onEdit, canImport }: Props) {
+export function ProfileViewToolbar({ userId, name, onEdit, canImport }: Props) {
   // The invite link, not the plain profile link, so signups get referral-attributed.
-  const { copied, copy } = useCopyInviteLink(userId);
+  const { copied, copy } = useCopyInviteLink(userId, name);
   // Decided once on mount. The page only renders this after the profile query has
   // loaded on the client, so reading sessionStorage here can't cause a hydration mismatch.
   const [importing, setImporting] = useState(() => canImport && !promptDismissed());
@@ -70,7 +72,7 @@ export function ProfileViewToolbar({ userId, onEdit, canImport }: Props) {
               </>
             )}
           </svg>
-          {copied ? "Copied!" : "Invite friend"}
+          {copied ? "Copied!" : "Invite a friend"}
         </span>
       </Button>
       <Button variant="secondary" size="md" onClick={onEdit}>

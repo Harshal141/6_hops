@@ -10,6 +10,7 @@ import {
   firstIncompleteStep,
   firstName,
   goToStepPatch,
+  inviteMessage,
   inviteShareUrls,
   isOnboardingFlow,
   joinNames,
@@ -278,5 +279,25 @@ describe("copy helpers", () => {
     );
     expect(urls.email.startsWith("mailto:?subject=")).toBe(true);
     expect(decodeURIComponent(urls.email)).toContain(link);
+  });
+
+  it("names the inviter in the shared text", () => {
+    const link = "https://www.6-hops.com/invite/maya-1";
+    expect(decodeURIComponent(inviteShareUrls(link, "Maya Chen").whatsapp)).toContain("Maya has invited you to join 6 hops.");
+  });
+});
+
+describe("inviteMessage", () => {
+  const link = "https://www.6-hops.com/invite/maya-1";
+
+  it("opens with the inviter's first name and ends with the link", () => {
+    const message = inviteMessage(link, "  Maya   Chen ");
+    expect(message.startsWith("Maya has invited you to join 6 hops.")).toBe(true);
+    expect(message.endsWith(link)).toBe(true);
+  });
+
+  it("still reads without a name", () => {
+    expect(inviteMessage(link, null).startsWith("You're invited to join 6 hops.")).toBe(true);
+    expect(inviteMessage(link, "   ").startsWith("You're invited to join 6 hops.")).toBe(true);
   });
 });

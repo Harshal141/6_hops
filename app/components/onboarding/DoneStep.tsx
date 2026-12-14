@@ -10,6 +10,13 @@ import { StepHeading } from "./StepHeading";
 
 const LATER = "It's on your dashboard";
 
+/** The nudge under the checklist: each person you add opens up the people they know. */
+function nextHopTease(connected: number, pending: number): string {
+  if (connected > 0) return "Every person you add shows you who they know too. Add 1 more to see further.";
+  if (pending > 0) return "Once someone accepts, you'll see the people they know too.";
+  return "Add your first person to start seeing who they know.";
+}
+
 interface DoneStepProps {
   steps: OnboardingFlow["steps"];
   /** People sent a request during this visit, in case the request list is still loading. */
@@ -58,6 +65,7 @@ export function DoneStep({ steps, sent }: DoneStepProps) {
       <div className="flex flex-col gap-[18px] sm:gap-6">
         <StepHeading title="You're on the map" lead="Search anyone and see how many hops away they are." />
         <StepChecklist items={items} />
+        <p className="text-sm text-fg-muted">{nextHopTease(connections?.length ?? 0, requestedById.size)}</p>
       </div>
       <div className="order-first sm:order-none">
         <NetworkSketch me={{ name: profile?.name ?? "", icon: profile?.icon || null }} people={people} />

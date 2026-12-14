@@ -50,6 +50,7 @@ export default function ProfilePage() {
       ) : (
         <ProfileViewToolbar
           userId={profile.user_id}
+          name={profile.name}
           onEdit={editor.start}
           canImport={!hasProfileDetails(profile)}
         />

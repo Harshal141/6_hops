@@ -1,16 +1,34 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { GridBackground, Navbar, Footer } from "../components";
 import { ProviderButton, SignInError } from "../components/auth";
 import { adapterFor, enabledAdapters, isProviderId } from "@/lib/auth/providers/registry";
-import { readCallbackPath } from "@/lib/auth/callbackUrlCookie";
+import { inviteReferrerFromPath, readCallbackPath } from "@/lib/auth/callbackUrlCookie";
 import { LAST_USED_COOKIE, parseLastUsed } from "@/lib/auth/lastUsedProvider";
 import { signInErrorMessage } from "@/lib/auth/signInErrors";
 import { signInWithProvider } from "./actions";
+import { SITE } from "../siteMeta";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 // A repeated query param (`?error=a&error=b`) arrives as an array; only a single value counts.
 const single = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+
+/**
+ * An invite link (/invite/<handle>) lands a signed-out visitor, and every link-preview bot, here
+ * with `?callbackUrl=/invite/<handle>`. Its preview then names the inviter, not the generic card.
+ */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const handle = inviteReferrerFromPath(single((await searchParams).callbackUrl) ?? null);
+  if (!handle) return {};
+  const title = `You're invited to ${SITE.name}`;
+  const description = "See how you're connected to anyone, a few people away.";
+  const image = { url: `/og/invite/${encodeURIComponent(handle)}`, width: 1200, height: 630, alt: title };
+  return {
+    openGraph: { type: "website", siteName: SITE.name, title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
