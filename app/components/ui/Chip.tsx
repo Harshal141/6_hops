@@ -8,7 +8,7 @@ interface ChipProps {
 
 const VARIANTS = {
   default: "bg-neutral-100 text-neutral-600 border-neutral-200",
-  accent: "bg-blue-50 text-blue-700 border-blue-200",
+  accent: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
   muted: "bg-transparent text-neutral-400 border-dashed border-neutral-300",
 } as const;
 

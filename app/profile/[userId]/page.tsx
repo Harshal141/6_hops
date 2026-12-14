@@ -16,6 +16,7 @@ import { normalizeProfile, type Profile, type SectionKey, type SectionConfig, DE
 import { useConnectionStatus } from "@/lib/hooks/connection";
 import { ConnectRequestModal } from "../../components/connections/ConnectRequestModal";
 import { ConnectionStatusAction } from "../../components/connections/ConnectionStatusAction";
+import { ConnectedAction } from "../../components/connections/ConnectedAction";
 
 export default function PublicProfilePage() {
   const params = useParams();
@@ -116,11 +117,15 @@ export default function PublicProfilePage() {
             {/* In-flow bar, same treatment as the profile-owner's edit button — an
                 absolute button floats over the header and collides with long names/titles. */}
             <div className="flex justify-end mb-4">
-              <ConnectionStatusAction
-                status={connectionStatus}
-                targetName={profile.name}
-                onConnect={() => setShowConnectModal(true)}
-              />
+              {connectionStatus === "connected" ? (
+                <ConnectedAction userId={profile.id} name={profile.name ?? "this person"} />
+              ) : (
+                <ConnectionStatusAction
+                  status={connectionStatus}
+                  targetName={profile.name}
+                  onConnect={() => setShowConnectModal(true)}
+                />
+              )}
             </div>
 
             <ProfileHeader profile={profile} />

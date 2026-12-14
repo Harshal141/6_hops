@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Avatar, Button, EmptyState } from "../ui";
-import { useConnections, useDisconnect, type Connection } from "@/lib/hooks/connection";
-import { ApiError, describeError } from "@/lib/utils/api";
+import { Avatar, EmptyState } from "../ui";
+import { useConnections, type Connection } from "@/lib/hooks/connection";
+import { ApiError } from "@/lib/utils/api";
 
 export function ConnectionsList() {
   const { data: connections, isLoading, isError, error } = useConnections();
@@ -53,56 +52,24 @@ function ListError({ error }: { error: unknown }) {
   return <EmptyState message="Could not load connections" />;
 }
 
+/** The whole row opens their profile. Removing a connection lives there (ConnectedAction). */
 function ConnectionRow({ connection }: { connection: Connection }) {
-  // two-step confirm — disconnecting is a soft delete, but still not a misclick
-  const [confirming, setConfirming] = useState(false);
-  const disconnect = useDisconnect();
-
   return (
-    <div className="group border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 transition-colors">
-      <div className="flex items-center gap-3 py-3 px-4">
-        <Link href={`/profile/${connection.other_user_id}`} className="flex items-center gap-3 flex-1 min-w-0">
-          <Avatar src={connection.other_icon} name={connection.other_name} />
-          <div className="min-w-0">
-            <p className="font-mono text-sm text-neutral-800 truncate">{connection.other_name}</p>
-            <p className="font-mono text-xs text-neutral-400 truncate">
-              {connection.other_title || connection.other_user_id}
-            </p>
-          </div>
-        </Link>
-
-        {confirming ? (
-          <div className="flex gap-1 shrink-0">
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => disconnect.mutate(connection.id)}
-              loading={disconnect.isPending}
-            >
-              Confirm
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
-              No
-            </Button>
-          </div>
-        ) : (
-          <div className="shrink-0 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity">
-            {/* hover-reveal only from md up: touch screens have no hover, so it was never visible */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirming(true)}
-              ariaLabel={`Disconnect from ${connection.other_name}`}
-            >
-              Disconnect
-            </Button>
-          </div>
-        )}
+    <Link
+      href={`/profile/${connection.other_user_id}`}
+      className="group flex items-center gap-3 py-3 px-4 border-b border-neutral-100 last:border-b-0
+               hover:bg-neutral-50 transition-colors"
+    >
+      <Avatar src={connection.other_icon} name={connection.other_name} />
+      <div className="min-w-0 flex-1">
+        <p className="font-mono text-sm text-neutral-800 truncate">{connection.other_name}</p>
+        <p className="font-mono text-xs text-neutral-400 truncate">
+          {connection.other_title || connection.other_user_id}
+        </p>
       </div>
-
-      {disconnect.isError && (
-        <p className="font-mono text-xs text-red-500 px-4 pb-2">{describeError(disconnect.error)}</p>
-      )}
-    </div>
+      <span aria-hidden className="font-mono text-neutral-300 group-hover:text-neutral-500 transition-colors shrink-0">
+        ›
+      </span>
+    </Link>
   );
 }

@@ -41,12 +41,12 @@ const VARIANTS: Record<Variant, string> = {
   primary: "bg-neutral-800 text-white hover:bg-neutral-700 border border-neutral-800",
   secondary: "bg-white text-neutral-600 border border-neutral-300 hover:border-neutral-800 hover:text-neutral-800",
   ghost: "bg-transparent text-neutral-500 border border-transparent hover:bg-neutral-100",
-  danger: "bg-red-600 text-white border border-red-600 hover:bg-red-500",
+  danger: "bg-red-600 text-on-fill border border-red-600 hover:bg-red-500",
   // the offset-border treatment used by the landing and login CTAs
   hero: "bg-neutral-800 text-white hover:bg-neutral-700",
   // the brand purple (globals.css --color-accent), e.g. a confirmed "Copied" state. The fill
   // stays exactly the token on hover (one purple everywhere); hover darkens the edge instead.
-  accent: "bg-accent text-white border border-accent hover:border-fg",
+  accent: "bg-accent text-on-fill border border-accent hover:border-fg",
   // reads as a text link but keeps a full-height tap target: "Skip this step", "Back"
   link: "bg-transparent text-neutral-600 hover:text-neutral-900 border border-transparent underline-offset-2 hover:underline",
   // no surface at all, for `asText`: the box of a button with only its label showing

@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import type { EgoNetworkPerson } from "@/lib/hooks/connection";
-import { RING_COLOR } from "./graphTheme";
+import type { GraphPalette } from "./graphTheme";
 
 const CANVAS_SIZE = 128;
 
@@ -49,10 +49,11 @@ export function createAvatarSprite(
   img: HTMLImageElement | undefined,
   degree: EgoNetworkPerson["degree"],
   name: string,
+  palette: GraphPalette,
   /** Multiplier on the dashboard's node sizes, for denser graphs. */
   scale = 1
 ): THREE.Sprite {
-  const { canvas, ctx, center, r } = circleCanvas("#e5e5e5");
+  const { canvas, ctx, center, r } = circleCanvas(palette.avatarFill);
 
   ctx.save();
   ctx.beginPath();
@@ -63,7 +64,7 @@ export function createAvatarSprite(
   } else {
     // no photo on file — same initial the Avatar primitive falls back to, so
     // the node reads as "no picture" rather than as a failed image
-    ctx.fillStyle = "#737373";
+    ctx.fillStyle = palette.avatarInitial;
     ctx.font = `600 ${Math.round(r)}px ui-monospace, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -71,7 +72,7 @@ export function createAvatarSprite(
   }
   ctx.restore();
 
-  strokeRing(ctx, center, r, degree === 0 ? 8 : degree === 1 ? 6 : 4, RING_COLOR[degree]);
+  strokeRing(ctx, center, r, degree === 0 ? 8 : degree === 1 ? 6 : 4, palette.ring[degree]);
 
   const worldSize = degree === 0 ? 21 : degree === 1 ? 14 : 9;
   return toSprite(new THREE.CanvasTexture(canvas), worldSize * scale);

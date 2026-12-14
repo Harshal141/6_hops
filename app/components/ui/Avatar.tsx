@@ -22,7 +22,8 @@ const SIZES = {
 const TONES = {
   default: "border-transparent",
   self: "border-neutral-800",
-  target: "border-blue-300",
+  // the brand purple marks the person you are trying to reach
+  target: "border-accent",
 } as const;
 
 /**

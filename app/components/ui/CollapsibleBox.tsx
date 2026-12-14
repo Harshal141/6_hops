@@ -60,8 +60,8 @@ export function CollapsibleBox({
                      max-w-5xl w-[95vw] sm:w-[90vw] max-h-[85vh] sm:max-h-[80vh] overflow-hidden"
           style={{
             backgroundImage: `
-              linear-gradient(#e5e5e5 1px, transparent 1px),
-              linear-gradient(90deg, #e5e5e5 1px, transparent 1px)
+              linear-gradient(var(--color-neutral-200) 1px, transparent 1px),
+              linear-gradient(90deg, var(--color-neutral-200) 1px, transparent 1px)
             `,
             backgroundSize: "20px 20px",
           }}

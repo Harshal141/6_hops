@@ -1,4 +1,5 @@
 export { AcceptRequestModal } from "./AcceptRequestModal";
+export { ConnectedAction } from "./ConnectedAction";
 export { ConnectionItem } from "./ConnectionItem";
 export { ConnectionsList } from "./ConnectionsList";
 export { ConnectionsBox } from "./ConnectionsBox";

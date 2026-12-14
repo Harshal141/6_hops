@@ -7,6 +7,7 @@ import { NavigationHistoryProvider } from "@/lib/hooks/navigation";
 import { ToastProvider } from "./components/ui";
 import { fontVariables } from "./appFonts";
 import { SITE } from "./siteMeta";
+import { THEME_INIT_SCRIPT } from "@/lib/utils/theme";
 import "./globals.css";
 
 checkBE();
@@ -39,7 +40,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: THEME_INIT_SCRIPT sets data-theme before React hydrates.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={`${fontVariables} antialiased`}>
         <SessionProvider>
           <QueryProvider>

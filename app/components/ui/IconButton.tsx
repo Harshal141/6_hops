@@ -2,6 +2,8 @@ interface IconButtonProps {
   children: React.ReactNode;
   /** Required: a glyph like "×" gives a screen reader nothing to announce. */
   ariaLabel: string;
+  /** Hover text, for a glyph whose meaning isn't obvious. */
+  title?: string;
   onClick: () => void;
   tone?: "danger" | "muted";
   disabled?: boolean;
@@ -25,6 +27,7 @@ const SIZES = {
 export function IconButton({
   children,
   ariaLabel,
+  title,
   onClick,
   tone = "muted",
   disabled = false,
@@ -35,6 +38,7 @@ export function IconButton({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      title={title}
       disabled={disabled}
       className={`shrink-0 inline-flex items-center justify-center font-mono
                 leading-none transition-colors cursor-pointer disabled:opacity-50

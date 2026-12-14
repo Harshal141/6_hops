@@ -11,14 +11,17 @@ interface BadgeProps {
 
 const TONES: Record<Tone, string> = {
   neutral: "bg-neutral-100 text-neutral-600 border-neutral-200",
-  success: "bg-green-100 text-green-700 border-green-200",
-  warning: "bg-yellow-100 text-yellow-700 border-yellow-200",
-  info: "bg-blue-50 text-blue-700 border-blue-200",
+  // dark: a dim tint of the same hue with light text; the light pastels glare on a dark page
+  success:
+    "bg-green-100 text-green-700 border-green-200 dark:bg-green-500/15 dark:text-green-300 dark:border-green-500/30",
+  warning:
+    "bg-yellow-100 text-yellow-700 border-yellow-200 dark:bg-yellow-500/15 dark:text-yellow-300 dark:border-yellow-500/30",
+  info: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30",
   // The app's own ink on paper (white surface, neutral-800 like the CTAs). Reads on both a
   // light background and on top of a dark button.
   contrast: "bg-white text-neutral-800 border-neutral-800",
   // the brand purple (globals.css --color-accent), for a marker like "Invited you"
-  accent: "bg-accent text-white border-accent",
+  accent: "bg-accent text-on-fill border-accent",
 };
 
 /** A non-interactive status label. Square, like every other surface, unless `pill`. */

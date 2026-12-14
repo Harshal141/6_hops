@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ForceGraphMethods, NodeObject } from "react-force-graph-3d";
 import {
-  LINK_COLOR,
-  RING_COLOR,
+  GRAPH_PALETTE,
   createAvatarSprite,
   forceGraph3DFor,
   useContainerSize,
@@ -13,6 +12,7 @@ import {
 import { LOOK_COUNT, generateSampleNetwork, type SampleNetwork, type SampleNode } from "@/lib/utils/sampleNetwork";
 import { sampleFaceUrl } from "@/lib/utils/sampleAvatars";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { useTheme } from "@/lib/hooks/useTheme";
 
 type GraphNode = NodeObject<SampleNode>;
 type GraphLink = { source: string; target: string; message: boolean; speed: number };
@@ -141,6 +141,7 @@ export function NetworkBackdrop({ onStats, offsetRight = false }: NetworkBackdro
   const instanceKey = useForceGraphInstanceKey();
   const reducedMotion = useReducedMotion();
   const faces = useSampleFaces();
+  const palette = GRAPH_PALETTE[useTheme().theme];
 
   const isMobile = size.width > 0 && size.width < MOBILE_BREAKPOINT;
   const network = useMemo(
@@ -266,15 +267,15 @@ export function NetworkBackdrop({ onStats, offsetRight = false }: NetworkBackdro
           backgroundColor="rgba(0,0,0,0)"
           nodeId="id"
           nodeLabel={() => ""}
-          nodeThreeObject={(node) => createAvatarSprite(faces?.get(node.look), tierOf(node.links), "", NODE_SCALE)}
+          nodeThreeObject={(node) => createAvatarSprite(faces?.get(node.look), tierOf(node.links), "", palette, NODE_SCALE)}
           nodeThreeObjectExtend={false}
-          linkColor={() => LINK_COLOR[1]}
+          linkColor={() => palette.link[1]}
           linkOpacity={0.9}
           linkWidth={0.6}
           linkDirectionalParticles={(link) => (!reducedMotion && (link as GraphLink).message ? 1 : 0)}
           linkDirectionalParticleSpeed={(link) => (link as GraphLink).speed}
           linkDirectionalParticleWidth={2.2}
-          linkDirectionalParticleColor={() => RING_COLOR[0]}
+          linkDirectionalParticleColor={() => palette.ring[0]}
           warmupTicks={reducedMotion ? 300 : 80}
           cooldownTicks={reducedMotion ? 0 : 120}
           onEngineStop={fitToLayout}

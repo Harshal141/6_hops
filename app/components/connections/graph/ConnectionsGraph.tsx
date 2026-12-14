@@ -10,8 +10,9 @@ import { useContainerSize } from "./useContainerSize";
 import { useEgoNetwork, type EgoNetworkPerson } from "@/lib/hooks/connection";
 import { useProfile } from "@/lib/hooks/profile";
 import { useCopyInviteLink } from "@/lib/hooks/useCopyInviteLink";
+import { useTheme } from "@/lib/hooks/useTheme";
 import { describeError } from "@/lib/utils/api";
-import { BACKGROUND, LINK_COLOR } from "./graphTheme";
+import { GRAPH_PALETTE } from "./graphTheme";
 import { buildPreviewNetwork } from "./previewNetwork";
 import { createAvatarSprite } from "./avatarSprite";
 import { forceGraph3DFor, useForceGraphInstanceKey } from "./forceGraph";
@@ -45,10 +46,12 @@ export function ConnectionsGraph() {
   const [hovered, setHovered] = useState<GraphNode | null>(null);
   const [hoverPos, setHoverPos] = useState({ x: 0, y: 0 });
   const instanceKey = useForceGraphInstanceKey();
+  // a theme switch re-renders with new accessors, which makes force-graph redraw every node
+  const palette = GRAPH_PALETTE[useTheme().theme];
 
   const { data: network, isLoading: networkLoading, isError: networkError, error } = useEgoNetwork();
   const { data: profile } = useProfile();
-  const { copied: inviteCopied, copy: copyInviteLink } = useCopyInviteLink(profile?.user_id);
+  const { copied: inviteCopied, copy: copyInviteLink } = useCopyInviteLink(profile?.user_id, profile?.name);
 
   // A brand-new user sees a sample network instead of an empty canvas, once
   // the real query has actually resolved to "nothing here" — never in place
@@ -210,17 +213,17 @@ export function ConnectionsGraph() {
           width={size.width}
           height={size.height}
           graphData={graphData!}
-          backgroundColor={BACKGROUND}
+          backgroundColor={palette.background}
           nodeId="id"
           nodeLabel={() => ""}
           nodeThreeObject={(node) => {
             const person = node as GraphNode & EgoNetworkPerson;
-            return createAvatarSprite(images.current.get(person.id), person.degree, person.name);
+            return createAvatarSprite(images.current.get(person.id), person.degree, person.name, palette);
           }}
           nodeThreeObjectExtend={false}
           linkColor={(link) => {
             const target = link.target as GraphNode;
-            return LINK_COLOR[target?.degree ?? 2];
+            return palette.link[target?.degree ?? 2];
           }}
           linkOpacity={0.6}
           linkWidth={0.5}
@@ -239,7 +242,7 @@ export function ConnectionsGraph() {
         <div className="absolute bottom-0 inset-x-0 px-3 py-2 bg-white/90 backdrop-blur-sm border-t border-neutral-200 flex items-center justify-between gap-2">
           <span className="font-mono text-xs text-neutral-400">Start adding connections to connect</span>
           <Button variant="secondary" size="sm" onClick={copyInviteLink}>
-            {inviteCopied ? "Copied!" : "Invite friend"}
+            {inviteCopied ? "Copied!" : "Invite a friend"}
           </Button>
         </div>
       )}

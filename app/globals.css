@@ -39,13 +39,57 @@
    * variables; app/siteMeta.test.ts fails if the two drift apart.
    */
   --color-accent: #6f5ae6;
+  /* Text on an accent or danger fill. White in both themes, unlike text-white. */
+  --color-on-fill: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* `dark:` follows the app's theme (data-theme on <html>), not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* GridBackground, the page backdrop behind every panel. */
+:root {
+  --grid-bg: #f6f6f6;
+  --grid-line: #d5d5d5;
+  --grid-line-fine: #e3e3e3;
+}
+
+/*
+ * Dark theme. lib/utils/theme.ts picks it (stored choice, else the clock) and sets
+ * data-theme on <html> before first paint. Components still use raw white/neutral-* classes,
+ * so the dark theme redefines those variables: the scale runs backwards, white becomes the
+ * darkest surface, and every bg-white / text-neutral-800 / border-neutral-200 flips with no
+ * component change. black, accent and the colour scales (red, blue, ...) are untouched.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(18% 0 0);
+  --foreground: oklch(93% 0 0);
+
+  --color-white: oklch(18% 0 0);
+  --color-neutral-50: oklch(21% 0 0);
+  --color-neutral-100: oklch(24% 0 0);
+  --color-neutral-200: oklch(30% 0 0);
+  --color-neutral-300: oklch(37% 0 0);
+  --color-neutral-400: oklch(55% 0 0);
+  --color-neutral-500: oklch(62% 0 0);
+  --color-neutral-600: oklch(72% 0 0);
+  --color-neutral-700: oklch(80% 0 0);
+  --color-neutral-800: oklch(88% 0 0);
+  --color-neutral-900: oklch(93% 0 0);
+  --color-neutral-950: oklch(97% 0 0);
+
+  --color-surface: oklch(18% 0 0);
+  --color-border: oklch(30% 0 0);
+  --color-fg: oklch(88% 0 0);
+  --color-fg-body: oklch(72% 0 0);
+  --color-fg-muted: oklch(62% 0 0);
+  --color-fg-subtle: oklch(55% 0 0);
+  --color-fg-placeholder: oklch(37% 0 0);
+  --color-warning: oklch(82.8% 0.189 84.429);
+
+  --grid-bg: oklch(16% 0 0);
+  --grid-line: oklch(25% 0 0);
+  --grid-line-fine: oklch(20% 0 0);
 }
 
 body {

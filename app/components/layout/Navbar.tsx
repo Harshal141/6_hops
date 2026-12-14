@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { IconButton } from "../ui";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -16,28 +17,32 @@ export function Navbar() {
       <div className="flex items-center justify-between">
         <Logo />
 
-        {/* Desktop links */}
-        <div className="hidden sm:flex items-center gap-6 text-sm font-mono text-neutral-600">
-          <NavLinks session={!!session} />
-        </div>
+        <div className="flex items-center gap-3 sm:gap-6">
+          {/* Desktop links */}
+          <div className="hidden sm:flex items-center gap-6 text-sm font-mono text-neutral-600">
+            <NavLinks session={!!session} />
+          </div>
 
-        {/* Mobile toggle */}
-        {session ? (
-          <div className="sm:hidden flex items-center gap-3">
-            <IconButton
-              ariaLabel={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuOpen((open) => !open)}
-              tone="muted"
-              size="md"
-            >
-              {menuOpen ? "×" : "≡"}
-            </IconButton>
-          </div>
-        ) : (
-          <div className="sm:hidden text-sm font-mono text-neutral-600">
-            <NavLinks session={false} />
-          </div>
-        )}
+          {/* Mobile toggle */}
+          {session ? (
+            <div className="sm:hidden flex items-center gap-3">
+              <IconButton
+                ariaLabel={menuOpen ? "Close menu" : "Open menu"}
+                onClick={() => setMenuOpen((open) => !open)}
+                tone="muted"
+                size="md"
+              >
+                {menuOpen ? "×" : "≡"}
+              </IconButton>
+            </div>
+          ) : (
+            <div className="sm:hidden text-sm font-mono text-neutral-600">
+              <NavLinks session={false} />
+            </div>
+          )}
+
+          <ThemeToggle />
+        </div>
       </div>
 
       {/* Mobile dropdown — only reachable when logged in, matching desktop's link set */}
